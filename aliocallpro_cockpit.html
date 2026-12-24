@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>aliocallpro — Cockpit Central Multi-Pôles & VoIP</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --sidebar: #111827;
+      --card: #161f33;
+      --border: #1f2937;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --blue-dark: #1d4ed8;
+      --green: #10b981;
+      --green-dark: #059669;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: var(--text);
+      margin-top: 4px;
+      margin-bottom: 10px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: var(--blue-dark);
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-green { background: var(--green-dark); }
+    .btn-red { background: #b91c1c; padding: 5px 10px; font-size: 12px; }
+    .btn-slate { background: #334155; }
+    .btn-full { width: 100%; }
+
+    /* Login */
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+    .login-header { text-align: center; margin-bottom: 24px; }
+    .login-header h1 { font-size: 32px; margin-bottom: 8px; }
+    .login-header h1 span { color: var(--blue); }
+    .login-header p { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .error-msg {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* App Layout */
+    #app-screen { display: none; min-height: 100vh; }
+    .layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .main {
+      flex: 1;
+      padding: 24px 28px;
+      overflow-x: auto;
+    }
+    .brand h2 { font-size: 24px; margin-bottom: 6px; }
+    .brand h2 span { color: var(--blue); }
+    .divider { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .nav-btn:hover { background: #1e293b; }
+    .nav-btn.active {
+      background: rgba(37, 99, 235, 0.2);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #60a5fa;
+      font-weight: 600;
+    }
+
+    /* Badges & Cards */
+    .alio-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .alio-badge-green {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .alio-badge-blue {
+      display: inline-block;
+      background: rgba(37, 99, 235, 0.2);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .alio-badge-amber {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .voip-btn {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 7px;
+      text-decoration: none !important;
+      font-weight: 600;
+      font-size: 11px;
+      margin-right: 4px;
+      margin-top: 6px;
+      color: #fff !important;
+    }
+    .btn-zadarma { background: #1d4ed8; }
+    .btn-wa { background: #059669; }
+    .btn-mail { background: #334155; }
+
+    /* Grids */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .kanban-5 { display: grid; grid-template-columns: repeat(5, minmax(210px, 1fr)); gap: 12px; overflow-x: auto; }
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .metric-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .metric-val { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
+    .metric-sub { font-size: 12px; color: #34d399; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; background: #0f172a; }
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+
+    .page-title { font-size: 24px; margin-bottom: 4px; }
+    .page-caption { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .progress-bar { width: 100%; height: 10px; background: #0f172a; border-radius: 99px; overflow: hidden; margin: 8px 0 12px; }
+    .progress-fill { height: 100%; background: var(--green); }
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin: 10px 0;
+    }
+    .alert-success { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.4); color: #6ee7b7; }
+    .alert-error { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; }
+    .alert-info { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.4); color: #93c5fd; }
+
+    @media (max-width: 900px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; min-width: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .grid-4, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="login-screen">
+    <div class="login-box">
+      <div class="login-header">
+        <h1>alio<span>callpro</span></h1>
+        <p>Cockpit Central — Recrutement PT (Konnecta/TP) • Immobilier Gambie & Sénégal (8%) • VoIP Zadarma</p>
+      </div>
+      <form id="login-form">
+        <label>Code PIN d'accès</label>
+        <input type="password" id="login-pin" placeholder="Entrez votre PIN (Admin: 1502 | Équipe: 2026)" required />
+        <label>Votre prénom / poste</label>
+        <input type="text" id="login-name" value="Aliou (Admin)" />
+        <button type="submit" class="btn btn-full">🔓 Déverrouiller le Cockpit</button>
+        <div id="login-error" class="error-msg">Code PIN incorrect. Utilisez 1502 (Admin) ou 2026 (Équipe).</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app-screen">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <h2>alio<span>callpro</span></h2>
+          <span class="alio-badge-green" id="user-badge">● En ligne</span>
+          <div style="font-size:11px; color:var(--muted); margin-top:6px;" id="user-role-label"></div>
+        </div>
+        <hr class="divider" />
+        <div>
+          <label>📞 Ligne VoIP active (Zadarma)</label>
+          <select id="active-line"></select>
+          <div style="font-size:11px; color:var(--muted);" id="active-line-code"></div>
+        </div>
+        <hr class="divider" />
+        <nav id="sidebar-nav">
+          <button class="nav-btn active" data-page="dashboard">📊 Tableau de Bord Global</button>
+          <button class="nav-btn" data-page="recruitment">🧑‍💼 Pôle Recrutement PT (Konnecta / TP)</button>
+          <button class="nav-btn" data-page="realestate">🏨 Immobilier Gambie & Sénégal (8%)</button>
+          <button class="nav-btn" data-page="agents">🤖 Équipe IA (Recruter des Agents)</button>
+          <button class="nav-btn" data-page="calendar">📅 Calendrier Anti-Double Réservation</button>
+          <button class="nav-btn" data-page="voip">📞 Terminal VoIP Zadarma & WhatsApp</button>
+          <button class="nav-btn" data-page="sourcing">🌐 Canaux & Recherche de Prospects</button>
+        </nav>
+        <hr class="divider" />
+        <button class="btn btn-slate btn-full" id="logout-btn">🔒 Verrouiller la session</button>
+      </aside>
+      <main class="main" id="main-content"></main>
+    </div>
+  </div>
+
+<script>
+const LINES = {
+  "🇵🇹 Portugal Zadarma (+351 308 812 857)": "+351308812857",
+  "🇫🇷 France Ligne (+33 7 56 82 17 84)": "+33756821784",
+  "📱 Mobile / WhatsApp PT (+351 920 093 373)": "+351920093373"
+};
+
+const STORAGE_KEY = "aliocallpro_cockpit_v1";
+
+function defaultData() {
+  const today = new Date().toISOString().slice(0, 10);
+  return {
+    candidates: [
+      { id: 1, nom: "Mariana Silva", telephone: "+351 912 345 678", email: "mariana.silva@email.pt", ville: "Castelo Branco", langues: "Français C1, Portugais Natif", client_cible: "Konnecta", poste: "Conseiller Client Francophone", statut: "Présélection IA", score_ia: 92, notes: "Expérience centre d'appel 2 ans, disponible immédiatement.", cv_resume: "CV validé : maîtrise parfaite du français et bonne aisance téléphonique.", created_at: today },
+      { id: 2, nom: "Kévin Moreau", telephone: "+33 6 45 78 12 90", email: "k.moreau@email.fr", ville: "Porto", langues: "Français Natif, Anglais B1", client_cible: "Teleperformance", poste: "Support Technique / Service Client", statut: "Nouveau CV", score_ia: 85, notes: "Vient de s'installer à Porto, cherche poste hybride ou télétravail.", cv_resume: "Profil solide en relation client B2C.", created_at: today }
+    ],
+    real_estate_leads: [
+      { id: 1, nom: "David Thompson", telephone: "+44 7700 900412", email: "d.thompson@ukinvest.co.uk", pays_cible: "Gambie", ville_zone: "Kololi / Bijilo", type_bien: "Hôtel Boutique (25 chambres)", budget_eur: 650000, commission_estimee: 52000, langue: "Anglais", statut: "Qualification Budget", notes: "Fonds propres disponibles, souhaite visite sur place le mois prochain.", created_at: today },
+      { id: 2, nom: "Cheikh Ndiaye", telephone: "+221 77 543 21 09", email: "c.ndiaye@dakarimmo.sn", pays_cible: "Sénégal", ville_zone: "Saly / Somone", type_bien: "Immeuble R+3 (8 appartements)", budget_eur: 380000, commission_estimee: 30400, langue: "Français", statut: "Visite / Visio", notes: "Investisseur basé à Dakar, cherche rendement locatif immédiat.", created_at: today }
+    ],
+    ai_agents: [
+      { id: 1, nom: "Sofia", role: "Chargée de Recrutement & Qualification CV", pole: "Recrutement Portugal (Konnecta / TP)", langues: "Portugais, Français", autonomie: "Équilibré", empathie: 80, persuasion: 75, precision: 90, instructions: "Tu es Sofia, recruteuse chez Aliocallpro Portugal. Tu analyses les CV pour Konnecta et Teleperformance (Castelo Branco, Covilhã, Porto, Lisbonne, télétravail). Tu vérifies le niveau de français (B2/C1), la disponibilité immédiate et la localisation au Portugal." },
+      { id: 2, nom: "Binta", role: "Conseillère Investissement & Hôtels", pole: "Immobilier Gambie & Sénégal (8%)", langues: "Anglais, Français", autonomie: "Équilibré", empathie: 75, persuasion: 85, precision: 85, instructions: "Tu es Binta, conseillère chez Aliocallpro International. Tu qualifies les investisseurs et acheteurs pour des hôtels, immeubles et terrains en Gambie (Kololi, Kotu, Bijilo, Banjul) et au Sénégal (Dakar, Saly, Somone, Cap Skirring). Commission 8%. Réponds en anglais ou français selon le client." },
+      { id: 3, nom: "Amadou", role: "Chasseur de Partenaires & Sourcing B2B", pole: "Acquisition & Partenariats", langues: "Français, Portugais, Anglais", autonomie: "Guidé", empathie: 70, persuasion: 85, precision: 80, instructions: "Tu es Amadou, responsable partenariats chez Aliocallpro. Tu prépares les messages d'approche pour trouver de nouveaux clients B2B et apporteurs d'affaires au Portugal, en France, au Sénégal et en Gambie." }
+    ],
+    bookings: [],
+    call_logs: []
+  };
+}
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  const d = defaultData();
+  saveDB(d);
+  return d;
+}
+function saveDB(d) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+}
+let db = loadDB();
+let session = { role: "", name: "", page: "dashboard" };
+
+function nextId(arr) {
+  return arr.length ? Math.max(...arr.map(x => x.id || 0)) + 1 : 1;
+}
+function cleanPhone(s) {
+  return (s || "").toString().replace(/[^\d+]/g, "");
+}
+function buildLinks(phone, email, subject = "", body = "") {
+  const num = cleanPhone(phone);
+  const waNum = num.replace(/^\+/, "");
+  return {
+    sip: num ? `sip:${num}` : "#",
+    callto: num ? `callto:${num}` : "#",
+    tel: num ? `tel:${num}` : "#",
+    wa: waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(body)}` : "#",
+    mail: email ? `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` : "#"
+  };
+}
+function esc(s) {
+  return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function fmtEUR(n) {
+  return Number(n || 0).toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " €";
+}
+
+// Init Line selector
+const lineSel = document.getElementById("active-line");
+Object.keys(LINES).forEach(k => {
+  const opt = document.createElement("option");
+  opt.value = k; opt.textContent = k;
+  lineSel.appendChild(opt);
+});
+function updateLineCode() {
+  document.getElementById("active-line-code").textContent = "Identifiant d'appel actif : " + LINES[lineSel.value];
+}
+lineSel.addEventListener("change", updateLineCode);
+updateLineCode();
+
+// Login
+document.getElementById("login-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const pin = document.getElementById("login-pin").value.trim();
+  const name = document.getElementById("login-name").value.trim();
+  const err = document.getElementById("login-error");
+  if (pin === "1502") {
+    session.role = "admin";
+    session.name = name || "Admin Aliou";
+  } else if (pin === "2026") {
+    session.role = "recruiter";
+    session.name = name || "Collaborateur";
+  } else {
+    err.style.display = "block";
+    return;
+  }
+  err.style.display = "none";
+  document.getElementById("login-screen").style.display = "none";
+  document.getElementById("app-screen").style.display = "block";
+  document.getElementById("user-badge").textContent = "● En ligne • " + session.name;
+  document.getElementById("user-role-label").innerHTML = "Rôle : <strong>" + (session.role === "admin" ? "Propriétaire (Accès Total)" : "Équipe (Accès Restreint)") + "</strong>";
+  renderPage();
+});
+
+document.getElementById("logout-btn").addEventListener("click", () => {
+  session = { role: "", name: "", page: "dashboard" };
+  document.getElementById("login-pin").value = "";
+  document.getElementById("app-screen").style.display = "none";
+  document.getElementById("login-screen").style.display = "flex";
+});
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    session.page = btn.dataset.page;
+    renderPage();
+  });
+});
+
+function setupTabs(container) {
+  const btns = container.querySelectorAll(".tab-btn");
+  btns.forEach(b => {
+    b.addEventListener("click", () => {
+      btns.forEach(x => x.classList.remove("active"));
+      container.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      b.classList.add("active");
+      container.querySelector("#" + b.dataset.tab).classList.add("active");
+    });
+  });
+}
+
+function renderPage() {
+  const main = document.getElementById("main-content");
+  if (session.page === "dashboard") return renderDashboard(main);
+  if (session.page === "recruitment") return renderRecruitment(main);
+  if (session.page === "realestate") return renderRealEstate(main);
+  if (session.page === "agents") return renderAgents(main);
+  if (session.page === "calendar") return renderCalendar(main);
+  if (session.page === "voip") return renderVoip(main);
+  if (session.page === "sourcing") return renderSourcing(main);
+}
+
+// 1. DASHBOARD
+function renderDashboard(main) {
+  const recrutés = db.candidates.filter(c => c.statut === "Recruté").length;
+  const totalComm = db.real_estate_leads.reduce((s, r) => s + Number(r.commission_estimee || 0), 0);
+  main.innerHTML = `
+    <h1 class="page-title">📊 Cockpit Central — Aliou sane pro .PT</h1>
+    <p class="page-caption">Pilotage unifié : Sous-traitance Recrutement Portugal • Immobilier & Hôtels Gambie & Sénégal (8%) • Téléphonie VoIP</p>
+    <div class="grid-4">
+      <div class="metric-card"><div class="metric-label">Candidats Portugal</div><div class="metric-val">${db.candidates.length}</div><div class="metric-sub">${recrutés} recrutés</div></div>
+      <div class="metric-card"><div class="metric-label">Pipeline Gambie & Sénégal (8%)</div><div class="metric-val">${fmtEUR(totalComm)}</div><div class="metric-sub">${db.real_estate_leads.length} dossiers actifs</div></div>
+      <div class="metric-card"><div class="metric-label">Agents IA Actifs</div><div class="metric-val">${db.ai_agents.length}</div><div class="metric-sub">Opérationnels 24h/24</div></div>
+      <div class="metric-card"><div class="metric-label">Rendez-vous Planifiés</div><div class="metric-val">${db.bookings.length}</div><div class="metric-sub">Protection anti-doublon active</div></div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <h3 style="margin-bottom:10px;">🧑‍💼 Derniers candidats (Konnecta / Teleperformance)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nom</th><th>Ville</th><th>Langues</th><th>Client</th><th>Statut</th><th>Score</th></tr></thead>
+            <tbody>${db.candidates.map(c => `<tr><td>${esc(c.nom)}</td><td>${esc(c.ville)}</td><td>${esc(c.langues)}</td><td>${esc(c.client_cible)}</td><td>${esc(c.statut)}</td><td>${c.score_ia}%</td></tr>`).join("") || `<tr><td colspan="6">Aucun candidat.</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:10px;">🏨 Derniers investisseurs (Gambie & Sénégal — 8%)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Nom</th><th>Pays</th><th>Type</th><th>Budget</th><th>Comm. 8%</th><th>Statut</th></tr></thead>
+            <tbody>${db.real_estate_leads.map(r => `<tr><td>${esc(r.nom)}</td><td>${esc(r.pays_cible)}</td><td>${esc(r.type_bien)}</td><td>${fmtEUR(r.budget_eur)}</td><td>${fmtEUR(r.commission_estimee)}</td><td>${esc(r.statut)}</td></tr>`).join("") || `<tr><td colspan="6">Aucun dossier.</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// 2. RECRUITMENT
+function renderRecruitment(main) {
+  const statuts = ["Nouveau CV", "Présélection IA", "Entretien", "Envoyé à Konnecta / TP", "Recruté"];
+  main.innerHTML = `
+    <h1 class="page-title">🧑‍💼 Pôle Recrutement Portugal — Konnecta, Teleperformance & Partenaires</h1>
+    <p class="page-caption">Analyse de CV par IA, qualification bilingue PT/FR et suivi Kanban jusqu'au placement.</p>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="rh-kanban">📋 Pipeline Candidats (Kanban)</button>
+      <button class="tab-btn" data-tab="rh-cv">📄 Analyseur CV & IA (Sofia)</button>
+      <button class="tab-btn" data-tab="rh-add">➕ Ajouter un Candidat</button>
+    </div>
+    <div id="rh-kanban" class="tab-panel active">
+      <div style="max-width:300px; margin-bottom:12px;">
+        <label>Filtrer par partenaire recruteur</label>
+        <select id="rh-filter"><option>Tous</option><option>Konnecta</option><option>Teleperformance</option><option>Autre Partenaire PT</option></select>
+      </div>
+      <div class="kanban-5" id="rh-board"></div>
+    </div>
+    <div id="rh-cv" class="tab-panel">
+      <div class="grid-2">
+        <div class="alio-card">
+          <label>Offre partenaire cible</label>
+          <select id="cv-offre">
+            <option>Konnecta — Conseiller Client Francophone (Portugal / Télétravail)</option>
+            <option>Teleperformance — Support Client Bilingue FR/PT</option>
+            <option>Autre mission sous-traitance PT</option>
+          </select>
+          <label>Critères clés obligatoires (séparés par des virgules)</label>
+          <input type="text" id="cv-kws" value="français, client, téléphone, portugal, disponible, communication, vente, support" />
+          <label>Collez le texte du CV / profil LinkedIn ici :</label>
+          <textarea id="cv-text" rows="10" placeholder="Collez ici le contenu du CV..."></textarea>
+          <button class="btn btn-full" id="cv-run">🤖 Lancer l'analyse IA & générer la fiche Konnecta</button>
+        </div>
+        <div class="alio-card" id="cv-result">
+          <p style="color:var(--muted);">Les résultats de l'analyse Sofia IA s'afficheront ici.</p>
+        </div>
+      </div>
+    </div>
+    <div id="rh-add" class="tab-panel">
+      <form id="add-cand-form" class="alio-card">
+        <div class="grid-3">
+          <div><label>Nom complet *</label><input name="nom" required /></div>
+          <div><label>Téléphone</label><input name="telephone" placeholder="+351 912..." /></div>
+          <div><label>E-mail</label><input name="email" type="email" /></div>
+          <div><label>Ville</label><input name="ville" placeholder="Castelo Branco, Porto..." /></div>
+          <div><label>Langues</label><input name="langues" placeholder="Français C1, Portugais B2" /></div>
+          <div><label>Partenaire cible</label><select name="client_cible"><option>Konnecta</option><option>Teleperformance</option><option>Autre Partenaire PT</option></select></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Poste visé</label><input name="poste" value="Conseiller Client Francophone" /></div>
+          <div><label>Score initial (%)</label><input name="score_ia" type="number" min="0" max="100" value="80" /></div>
+        </div>
+        <label>Notes d'entretien</label>
+        <textarea name="notes" rows="3"></textarea>
+        <button type="submit" class="btn btn-green">✅ Enregistrer le candidat</button>
+      </form>
+    </div>
+  `;
+  setupTabs(main);
+
+  function drawBoard() {
+    const f = document.getElementById("rh-filter").value;
+    const list = f === "Tous" ? db.candidates : db.candidates.filter(c => (c.client_cible || "").toLowerCase().includes(f.toLowerCase()));
+    const board = document.getElementById("rh-board");
+    board.innerHTML = statuts.map(st => {
+      const sub = list.filter(c => c.statut === st);
+      return `<div>
+        <h4 style="margin-bottom:8px; font-size:13px;">${st} (${sub.length})</h4>
+        ${sub.map(c => {
+          const msg = `Olá ${c.nom}, sou da Aliocallpro Portugal. Analisámos o seu perfil para a vaga de ${c.poste} (${c.client_cible}). Tem disponibilidade para falarmos 5 minutos?`;
+          const lk = buildLinks(c.telephone, c.email, `Vaga ${c.poste} - ${c.client_cible}`, msg);
+          return `<div class="alio-card">
+            <strong>${esc(c.nom)}</strong> <span class="alio-badge-green">Score ${c.score_ia}%</span><br>
+            <span style="font-size:11px; color:var(--muted);">📍 ${esc(c.ville)} | 🎯 ${esc(c.client_cible)}</span><br>
+            <span style="font-size:11px; color:#cbd5e1;">🗣️ ${esc(c.langues)}</span><br>
+            <a class="voip-btn btn-zadarma" href="${lk.sip}">📞 Zadarma</a>
+            <a class="voip-btn btn-wa" href="${lk.wa}" target="_blank">💬 WhatsApp</a>
+            <a class="voip-btn btn-mail" href="${lk.mail}">✉️ Mail</a>
+            <select data-move-cand="${c.id}" style="margin-top:8px; font-size:12px;">
+              ${statuts.map(s => `<option ${s === st ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+            ${session.role === "admin" ? `<button class="btn btn-red" data-del-cand="${c.id}">🗑️ Supprimer</button>` : ""}
+          </div>`;
+        }).join("")}
+      </div>`;
+    }).join("");
+    board.querySelectorAll("[data-move-cand]").forEach(sel => {
+      sel.addEventListener("change", () => {
+        const id = Number(sel.dataset.moveCand);
+        const item = db.candidates.find(x => x.id === id);
+        if (item) { item.statut = sel.value; saveDB(db); drawBoard(); }
+      });
+    });
+    board.querySelectorAll("[data-del-cand]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        db.candidates = db.candidates.filter(x => x.id !== Number(btn.dataset.delCand));
+        saveDB(db); drawBoard();
+      });
+    });
+  }
+  document.getElementById("rh-filter").addEventListener("change", drawBoard);
+  drawBoard();
+
+  document.getElementById("cv-run").addEventListener("click", () => {
+    const txt = document.getElementById("cv-text").value.trim();
+    const res = document.getElementById("cv-result");
+    if (!txt) { res.innerHTML = `<div class="alert alert-error">Veuillez coller le texte d'un CV.</div>`; return; }
+    const kws = document.getElementById("cv-kws").value.split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+    const low = txt.toLowerCase();
+    const matched = kws.filter(k => low.includes(k));
+    const missing = kws.filter(k => !low.includes(k));
+    const score = Math.min(98, Math.max(35, Math.round((matched.length / Math.max(1, kws.length)) * 100)));
+    const offre = document.getElementById("cv-offre").value;
+    const fiche = `FICHE SYNTHÈSE CANDIDAT — ALIOCALLPRO PORTUGAL
+Partenaire cible : ${offre}
+Score de présélection IA : ${score}%
+Points forts détectés : ${matched.join(", ")}
+Points validés / à confirmer : Disponibilité immédiate, résidence Portugal (NIF/NISS), niveau de langue.
+Extrait profil : ${txt.slice(0, 450).replace(/
+/g, " ")}...
+Transmis par : Aliou Sané — Aliocallpro (.PT)`;
+    res.innerHTML = `
+      <h3>Score d'adéquation IA : ${score} / 100</h3>
+      <div class="progress-bar"><div class="progress-fill" style="width:${score}%"></div></div>
+      <p style="font-size:13px; margin-bottom:6px;"><strong>Critères détectés :</strong> ${matched.join(", ") || "Aucun"}</p>
+      <p style="font-size:13px; margin-bottom:10px;"><strong>À vérifier à l'oral :</strong> ${missing.join(", ") || "Tous présents"}</p>
+      <label>📋 Fiche prête à copier-coller pour Konnecta / TP :</label>
+      <textarea rows="8" readonly>${esc(fiche)}</textarea>
+    `;
+  });
+
+  document.getElementById("add-cand-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    db.candidates.unshift({
+      id: nextId(db.candidates),
+      nom: fd.get("nom"), telephone: fd.get("telephone"), email: fd.get("email"),
+      ville: fd.get("ville"), langues: fd.get("langues"), client_cible: fd.get("client_cible"),
+      poste: fd.get("poste"), statut: "Nouveau CV", score_ia: Number(fd.get("score_ia") || 80),
+      notes: fd.get("notes"), cv_resume: fd.get("notes"), created_at: new Date().toISOString().slice(0, 10)
+    });
+    saveDB(db);
+    renderRecruitment(main);
+  });
+}
+
+// 3. REAL ESTATE
+function renderRealEstate(main) {
+  const statuts = ["Nouveau Lead", "Qualification Budget", "Visite / Visio", "Offre / Négociation", "Vendu (8% Encaissé)"];
+  main.innerHTML = `
+    <h1 class="page-title">🏨 Pôle Immobilier, Hôtels & Terrains — Gambie & Sénégal (Commission 8 %)</h1>
+    <p class="page-caption">Gestion bilingue (Anglais / Français) des investisseurs internationaux, diaspora et diffusion confidentielle des actifs.</p>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="re-pipe">📊 Pipeline Investisseurs (8%)</button>
+      <button class="tab-btn" data-tab="re-teaser">📝 Générateur de Teaser Confidentiel (Binta IA)</button>
+      <button class="tab-btn" data-tab="re-add">➕ Nouveau Dossier Investisseur</button>
+    </div>
+    <div id="re-pipe" class="tab-panel active">
+      <div style="max-width:260px; margin-bottom:12px;">
+        <label>Filtrer par pays</label>
+        <select id="re-filter"><option>Tous</option><option>Gambie</option><option>Sénégal</option></select>
+      </div>
+      <div class="kanban-5" id="re-board"></div>
+    </div>
+    <div id="re-teaser" class="tab-panel">
+      <div class="grid-2">
+        <div class="alio-card">
+          <label>Pays du bien</label>
+          <select id="t-pays"><option>Gambie</option><option>Sénégal</option></select>
+          <label>Zone / Ville</label>
+          <input id="t-zone" value="Kololi / Bijilo (Coast)" />
+          <label>Type d'actif</label>
+          <input id="t-type" value="Hôtel 3★ en activité — 32 chambres + piscine + restaurant" />
+          <label>Prix de vente demandé (€)</label>
+          <input id="t-prix" type="number" value="850000" step="25000" />
+          <label>Langue du Teaser</label>
+          <select id="t-lang"><option value="en">Anglais (Investisseurs internationaux / UK / Gambie)</option><option value="fr">Français (Investisseurs francophones / Sénégal / Diaspora)</option></select>
+          <div class="alert alert-info" id="t-comm">💰 Commission Aliocallpro estimée (8 %) : 68 000 €</div>
+        </div>
+        <div class="alio-card">
+          <label>Teaser prêt à diffuser (LinkedIn, WhatsApp, E-mail) :</label>
+          <textarea id="t-out" rows="15"></textarea>
+        </div>
+      </div>
+    </div>
+    <div id="re-add" class="tab-panel">
+      <form id="add-re-form" class="alio-card">
+        <div class="grid-3">
+          <div><label>Nom de l'investisseur / fonds *</label><input name="nom" required /></div>
+          <div><label>Téléphone</label><input name="telephone" placeholder="+44, +220, +221, +33..." /></div>
+          <div><label>E-mail</label><input name="email" type="email" /></div>
+          <div><label>Pays ciblé</label><select name="pays_cible"><option>Gambie</option><option>Sénégal</option></select></div>
+          <div><label>Zone souhaitée</label><input name="ville_zone" placeholder="Kololi, Dakar, Saly..." /></div>
+          <div><label>Bien recherché</label><input name="type_bien" placeholder="Hôtel, Immeuble, Terrain" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Budget estimé (€)</label><input name="budget_eur" type="number" value="300000" step="10000" /></div>
+          <div><label>Langue préférée</label><select name="langue"><option>Anglais</option><option>Français</option></select></div>
+        </div>
+        <label>Notes / Financement</label>
+        <textarea name="notes" rows="3"></textarea>
+        <button type="submit" class="btn btn-green">✅ Ajouter au pipeline (Calcul 8% auto)</button>
+      </form>
+    </div>
+  `;
+  setupTabs(main);
+
+  function drawRE() {
+    const f = document.getElementById("re-filter").value;
+    const list = f === "Tous" ? db.real_estate_leads : db.real_estate_leads.filter(r => r.pays_cible === f);
+    const board = document.getElementById("re-board");
+    board.innerHTML = statuts.map(st => {
+      const sub = list.filter(r => r.statut === st);
+      return `<div>
+        <h4 style="margin-bottom:8px; font-size:13px;">${st} (${sub.length})</h4>
+        ${sub.map(r => {
+          const msg = r.langue === "Anglais"
+            ? `Hello ${r.nom}, this is Aliou Sané from Aliocallpro International. Following your interest in ${r.type_bien} in ${r.ville_zone} (${r.pays_cible}), when would you be available for a brief confidential call?`
+            : `Bonjour ${r.nom}, ici Aliou Sané d'Aliocallpro International. Suite à votre intérêt pour ${r.type_bien} à ${r.ville_zone} ({${r.pays_cible}}), quand seriez-vous disponible pour un échange confidentiel ?`.replace(`{${r.pays_cible}}`, r.pays_cible);
+          const lk = buildLinks(r.telephone, r.email, `Confidential Investment Opportunity - ${r.pays_cible}`, msg);
+          return `<div class="alio-card">
+            <strong>${esc(r.nom)}</strong> <span class="alio-badge-amber">${esc(r.pays_cible)}</span><br>
+            <span style="font-size:11px; color:#cbd5e1;">🏢 ${esc(r.type_bien)} (${esc(r.ville_zone)})</span><br>
+            <span style="font-size:11px; color:#34d399; font-weight:bold;">💰 ${fmtEUR(r.budget_eur)} | 8%: ${fmtEUR(r.commission_estimee)}</span><br>
+            <a class="voip-btn btn-zadarma" href="${lk.sip}">📞 Zadarma</a>
+            <a class="voip-btn btn-wa" href="${lk.wa}" target="_blank">💬 WhatsApp</a>
+            <a class="voip-btn btn-mail" href="${lk.mail}">✉️ Mail</a>
+            <select data-move-re="${r.id}" style="margin-top:8px; font-size:12px;">
+              ${statuts.map(s => `<option ${s === st ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </div>`;
+        }).join("")}
+      </div>`;
+    }).join("");
+    board.querySelectorAll("[data-move-re]").forEach(sel => {
+      sel.addEventListener("change", () => {
+        const item = db.real_estate_leads.find(x => x.id === Number(sel.dataset.moveRe));
+        if (item) { item.statut = sel.value; saveDB(db); drawRE(); }
+      });
+    });
+  }
+  document.getElementById("re-filter").addEventListener("change", drawRE);
+  drawRE();
+
+  function updateTeaser() {
+    const pays = document.getElementById("t-pays").value;
+    const zone = document.getElementById("t-zone").value;
+    const type = document.getElementById("t-type").value;
+    const prix = Number(document.getElementById("t-prix").value || 0);
+    const lang = document.getElementById("t-lang").value;
+    document.getElementById("t-comm").textContent = "💰 Commission Aliocallpro estimée (8 %) : " + fmtEUR(prix * 0.08);
+    document.getElementById("t-out").value = lang === "en"
+      ? `CONFIDENTIAL INVESTMENT MEMORANDUM — ${pays.toUpperCase()}
+Location: ${zone}, ${pays}
+Asset Type: ${type}
+Asking Price: €${prix.toLocaleString("en-US")}
+
+Executive Summary:
+Prime hospitality / real estate investment opportunity located in one of the fastest-growing coastal hubs of ${pays}. Strong year-round occupancy potential and immediate operational readiness. Full financial records, title deeds, and exact location disclosed strictly upon NDA / proof of funds qualification.
+
+Contact for Private Briefing & Site Visit:
+Aliou Sané — Aliocallpro International Real Estate & Hospitality
+Tel / WhatsApp: +351 920 093 373 | Email: contact@aliocallpro.com`
+      : `NOTE D'INVESTISSEMENT CONFIDENTIELLE — ${pays.toUpperCase()}
+Localisation : ${zone} (${pays})
+Type d'actif : ${type}
+Prix de cession : ${fmtEUR(prix)}
+
+Présentation :
+Opportunité rare d'acquisition située sur un axe stratégique à forte rentabilité au ${pays}. Actif idéal pour investisseur hôtelier ou foncier recherchant une valorisation immédiate. Le dossier complet, les bilans et la localisation exacte sont communiqués après qualification et accord de confidentialité.
+
+Contact & Organisation de Visite / Visio :
+Aliou Sané — Aliocallpro International Real Estate & Hospitality
+Tél / WhatsApp : +351 920 093 373 | E-mail : contact@aliocallpro.com`;
+  }
+  ["t-pays","t-zone","t-type","t-prix","t-lang"].forEach(id => document.getElementById(id).addEventListener("input", updateTeaser));
+  updateTeaser();
+
+  document.getElementById("add-re-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const budget = Number(fd.get("budget_eur") || 0);
+    db.real_estate_leads.unshift({
+      id: nextId(db.real_estate_leads),
+      nom: fd.get("nom"), telephone: fd.get("telephone"), email: fd.get("email"),
+      pays_cible: fd.get("pays_cible"), ville_zone: fd.get("ville_zone"), type_bien: fd.get("type_bien"),
+      budget_eur: budget, commission_estimee: budget * 0.08, langue: fd.get("langue"),
+      statut: "Nouveau Lead", notes: fd.get("notes"), created_at: new Date().toISOString().slice(0, 10)
+    });
+    saveDB(db);
+    renderRealEstate(main);
+  });
+}
+
+// 4. AI AGENTS
+function renderAgents(main) {
+  main.innerHTML = `
+    <h1 class="page-title">🤖 Studio Équipe IA — Recrutez vos Assistants Virtuels</h1>
+    <p class="page-caption">Créez, personnalisez et pilotez vos propres Agents IA (RH Portugal, Immobilier Gambie & Sénégal, Chasseurs de partenaires).</p>
+    <div class="grid-2">
+      <div>
+        <h3 style="margin-bottom:10px;">👥 Vos Employés IA Actifs</h3>
+        ${db.ai_agents.map(ag => `
+          <div class="alio-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong>🤖 ${esc(ag.nom)} — ${esc(ag.role)}</strong>
+              <span class="alio-badge-blue">${esc(ag.autonomie)}</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin:4px 0;">Pôle : <strong>${esc(ag.pole)}</strong> | Langues : <strong>${esc(ag.langues)}</strong></div>
+            <div style="font-size:11px; color:#34d399; margin-bottom:6px;">Empathie: ${ag.empathie}% • Persuasion: ${ag.persuasion}% • Précision: ${ag.precision}%</div>
+            <div style="font-size:12px; color:#cbd5e1; background:#0b0f19; padding:8px; border-radius:8px;">${esc(ag.instructions)}</div>
+          </div>
+        `).join("")}
+      </div>
+      <div>
+        <h3 style="margin-bottom:10px;">➕ Recruter un Nouvel Agent IA</h3>
+        <form id="add-agent-form" class="alio-card">
+          <label>Prénom de l'Agent IA</label><input name="nom" required placeholder="Fatou, Tiago, Elena..." />
+          <label>Fonction / Poste</label><input name="role" required placeholder="Chasseur de Partenaires B2B" />
+          <label>Pôle attribué</label>
+          <select name="pole"><option>Recrutement Portugal (Konnecta / TP)</option><option>Immobilier Gambie & Sénégal (8%)</option><option>Acquisition & Partenariats</option><option>Autre Activité Aliocallpro</option></select>
+          <label>Langues maîtrisées</label><input name="langues" value="Français, Portugais, Anglais" />
+          <label>Niveau d'autonomie</label><select name="autonomie"><option>Guidé (validation systématique)</option><option>Équilibré</option><option>Autonome</option></select>
+          <div class="grid-3">
+            <div><label>Empathie (%)</label><input name="empathie" type="number" min="50" max="100" value="75" /></div>
+            <div><label>Persuasion (%)</label><input name="persuasion" type="number" min="50" max="100" value="85" /></div>
+            <div><label>Précision (%)</label><input name="precision" type="number" min="50" max="100" value="85" /></div>
+          </div>
+          <label>Consignes métier strictes de cet agent :</label>
+          <textarea name="instructions" rows="4" required></textarea>
+          <button type="submit" class="btn btn-full">🚀 Activer cet Agent IA</button>
+        </form>
+      </div>
+    </div>
+  `;
+  document.getElementById("add-agent-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    db.ai_agents.push({
+      id: nextId(db.ai_agents), nom: fd.get("nom"), role: fd.get("role"), pole: fd.get("pole"),
+      langues: fd.get("langues"), autonomie: fd.get("autonomie"),
+      empathie: Number(fd.get("empathie")), persuasion: Number(fd.get("persuasion")),
+      precision: Number(fd.get("precision")), instructions: fd.get("instructions")
+    });
+    saveDB(db);
+    renderAgents(main);
+  });
+}
+
+// 5. CALENDAR
+function renderCalendar(main) {
+  const today = new Date().toISOString().slice(0, 10);
+  main.innerHTML = `
+    <h1 class="page-title">📅 Agenda Partagé — Sécurité Anti-Double Réservation</h1>
+    <p class="page-caption">Vérification automatique des conflits horaires pour vos entretiens candidats et visios investisseurs.</p>
+    <div class="grid-2">
+      <form id="booking-form" class="alio-card">
+        <h3 style="margin-bottom:10px;">➕ Planifier un Créneau</h3>
+        <label>Objet du rendez-vous *</label><input name="titre" required placeholder="Entretien Konnecta - Mariana" />
+        <label>Pôle concerné</label><select name="pole"><option>Recrutement PT (Konnecta / TP)</option><option>Immobilier Gambie & Sénégal (8%)</option><option>Partenaires / B2B</option></select>
+        <label>Nom du candidat / client *</label><input name="contact_nom" required />
+        <label>Téléphone</label><input name="contact_tel" />
+        <label>Collaborateur assigné</label><select name="collaborateur"><option>Aliou (Admin)</option><option>Recruteur 1</option><option>Recruteur 2</option><option>Recruteur 3</option></select>
+        <div class="grid-3">
+          <div><label>Date</label><input name="date_rdv" type="date" value="${today}" required /></div>
+          <div><label>Heure</label><input name="heure_debut" type="time" value="10:00" required /></div>
+          <div><label>Durée (min)</label><select name="duree_min"><option>15</option><option selected>30</option><option>45</option><option>60</option></select></div>
+        </div>
+        <label>Canal</label><select name="canal"><option>Appel Zadarma (+351 308 812 857)</option><option>Appel France (+33 7 56 82 17 84)</option><option>WhatsApp Vidéo / Audio</option><option>Visioconférence (Meet/Zoom)</option><option>Présentiel</option></select>
+        <label>Notes</label><input name="notes" />
+        <button type="submit" class="btn btn-full">🔒 Vérifier et Réserver le Créneau</button>
+        <div id="bk-msg"></div>
+      </form>
+      <div>
+        <h3 style="margin-bottom:10px;">🗓️ Planning des Rendez-vous Validés</h3>
+        <div id="bk-list"></div>
+      </div>
+    </div>
+  `;
+  function drawBookings() {
+    const list = [...db.bookings].sort((a,b) => (a.date_rdv + a.heure_debut).localeCompare(b.date_rdv + b.heure_debut));
+    const el = document.getElementById("bk-list");
+    el.innerHTML = list.length ? list.map(bk => `
+      <div class="alio-card">
+        <div style="display:flex; justify-content:space-between;">
+          <strong>📅 ${esc(bk.date_rdv)} à ${esc(bk.heure_debut)} (${bk.duree_min} min)</strong>
+          <span class="alio-badge-green">${esc(bk.collaborateur)}</span>
+        </div>
+        <div style="font-size:14px; margin-top:4px;"><strong>${esc(bk.titre)}</strong> — ${esc(bk.contact_nom)} (${esc(bk.contact_tel)})</div>
+        <div style="font-size:12px; color:var(--muted);">Pôle : ${esc(bk.pole)} | Canal : ${esc(bk.canal)}</div>
+        ${session.role === "admin" ? `<button class="btn btn-red" style="margin-top:8px;" data-del-bk="${bk.id}">❌ Annuler ce RDV</button>` : ""}
+      </div>
+    `).join("") : `<div class="alert alert-info">Aucun rendez-vous planifié.</div>`;
+    el.querySelectorAll("[data-del-bk]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        db.bookings = db.bookings.filter(x => x.id !== Number(btn.dataset.delBk));
+        saveDB(db); drawBookings();
+      });
+    });
+  }
+  drawBookings();
+
+  document.getElementById("booking-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const d = fd.get("date_rdv"), h = fd.get("heure_debut"), dur = Number(fd.get("duree_min")), col = fd.get("collaborateur");
+    const toMin = (hhmm) => { const [a,b] = hhmm.split(":").map(Number); return a*60+b; };
+    const ns = toMin(h), ne = ns + dur;
+    const conflict = db.bookings.find(ex => ex.date_rdv === d && ex.collaborateur === col && ns < (toMin(ex.heure_debut) + Number(ex.duree_min)) && ne > toMin(ex.heure_debut));
+    const msgEl = document.getElementById("bk-msg");
+    if (conflict) {
+      msgEl.innerHTML = `<div class="alert alert-error">⛔ CONFLIT DÉTECTÉ : ${esc(col)} a déjà un rendez-vous (${esc(conflict.titre)} avec ${esc(conflict.contact_nom)}) à ${esc(conflict.heure_debut)}.</div>`;
+      return;
+    }
+    db.bookings.push({
+      id: nextId(db.bookings), titre: fd.get("titre"), pole: fd.get("pole"),
+      contact_nom: fd.get("contact_nom"), contact_tel: fd.get("contact_tel"),
+      collaborateur: col, date_rdv: d, heure_debut: h, duree_min: dur,
+      canal: fd.get("canal"), notes: fd.get("notes")
+    });
+    saveDB(db);
+    msgEl.innerHTML = `<div class="alert alert-success">✅ Créneau confirmé pour ${esc(col)} le ${d} à ${h} !</div>`;
+    drawBookings();
+  });
+}
+
+// 6. VOIP
+function renderVoip(main) {
+  main.innerHTML = `
+    <h1 class="page-title">📞 Terminal d'Appel VoIP Multi-Lignes & WhatsApp</h1>
+    <p class="page-caption">Composez vers le Portugal (+351), la France (+33), le Sénégal (+221) ou la Gambie (+220) avec bascule directe Zadarma PC.</p>
+    <div class="grid-2">
+      <div class="alio-card">
+        <h3 style="margin-bottom:10px;">☎️ Composeur Rapide</h3>
+        <label>Indicatif pays</label>
+        <select id="v-prefix"><option value="+351">+351 (Portugal)</option><option value="+33">+33 (France)</option><option value="+221">+221 (Sénégal)</option><option value="+220">+220 (Gambie)</option><option value="+44">+44 (Royaume-Uni)</option><option value="+1">+1 (Canada / USA)</option></select>
+        <label>Numéro du prospect (sans l'indicatif)</label>
+        <input id="v-num" placeholder="912345678" />
+        <label>Nom du prospect / candidat</label>
+        <input id="v-name" />
+        <label>Pôle</label>
+        <select id="v-pole"><option>Recrutement PT (Konnecta / TP)</option><option>Immobilier Gambie & Sénégal (8%)</option><option>Partenaires / B2B</option></select>
+        <label>Message WhatsApp rapide</label>
+        <textarea id="v-msg" rows="3">Bonjour, ici Aliou Sané d'Aliocallpro. Suite à notre échange...</textarea>
+        <div id="v-actions"></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:10px;">📜 Historique des Appels Récents</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Destinataire</th><th>Numéro</th><th>Résultat</th><th>Pôle</th></tr></thead>
+            <tbody>${db.call_logs.map(l => `<tr><td>${esc(l.date_heure)}</td><td>${esc(l.destinataire)}</td><td>${esc(l.numero)}</td><td>${esc(l.resultat)}</td><td>${esc(l.pole)}</td></tr>`).join("") || `<tr><td colspan="5">Aucun appel enregistré.</td></tr>`}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+  function updateDial() {
+    const pre = document.getElementById("v-prefix").value;
+    const raw = document.getElementById("v-num").value;
+    const msg = document.getElementById("v-msg").value;
+    const act = document.getElementById("v-actions");
+    if (!raw.trim()) { act.innerHTML = ""; return; }
+    const full = cleanPhone(pre + raw);
+    const lk = buildLinks(full, "", "", msg);
+    act.innerHTML = `
+      <div class="alio-card" style="background:#0f172a; margin-top:10px;">
+        <div style="font-size:13px; color:var(--muted);">Numéro prêt : <strong style="color:#fff; font-size:16px;">${full}</strong></div>
+        <a class="voip-btn btn-zadarma" href="${lk.sip}">📞 Appeler via Zadarma (sip:)</a>
+        <a class="voip-btn btn-zadarma" href="${lk.callto}">🎧 Softphone (callto:)</a>
+        <a class="voip-btn btn-wa" href="${lk.wa}" target="_blank">💬 Ouvrir WhatsApp Direct</a>
+      </div>
+      <label style="margin-top:8px; display:block;">Enregistrer l'issue de l'appel</label>
+      <select id="v-res"><option>Rendez-vous fixé</option><option>À rappeler</option><option>Messagerie vocale</option><option>Intéressé — Infos envoyées</option><option>Non intéressé</option></select>
+      <button class="btn btn-green btn-full" id="v-save">📝 Sauvegarder dans le journal d'appels</button>
+    `;
+    document.getElementById("v-save").addEventListener("click", () => {
+      db.call_logs.unshift({
+        date_heure: new Date().toISOString().slice(0, 16).replace("T", " "),
+        ligne_sortante: lineSel.value,
+        destinataire: document.getElementById("v-name").value || "Inconnu",
+        numero: full,
+        pole: document.getElementById("v-pole").value,
+        resultat: document.getElementById("v-res").value
+      });
+      saveDB(db);
+      renderVoip(main);
+    });
+  }
+  ["v-prefix","v-num","v-msg"].forEach(id => document.getElementById(id).addEventListener("input", updateDial));
+}
+
+// 7. SOURCING
+function renderSourcing(main) {
+  main.innerHTML = `
+    <h1 class="page-title">🌐 Canaux d'Acquisition — Recherche de Candidats, Investisseurs & Partenaires</h1>
+    <p class="page-caption">Outils de sourcing ciblé pour alimenter vos pipelines sans limite.</p>
+    <div class="grid-2">
+      <div class="alio-card">
+        <h3 style="margin-bottom:8px;">🧑‍💼 Sourcing Candidats Francophones (Portugal)</h3>
+        <ul style="padding-left:18px; line-height:2; font-size:13px;">
+          <li><a href="https://www.linkedin.com/search/results/people/?keywords=francophone%20portugal%20service%20client" target="_blank">LinkedIn : Candidats Francophones au Portugal</a></li>
+          <li><a href="https://www.net-empregos.com/" target="_blank">Net-Empregos Portugal (Portail #1 PT)</a></li>
+          <li><a href="https://pt.indeed.com/" target="_blank">Indeed Portugal (Castelo Branco, Porto, Lisbonne)</a></li>
+          <li><a href="https://www.facebook.com/search/groups/?q=francais%20au%20portugal" target="_blank">Groupes Facebook : Français au Portugal</a></li>
+        </ul>
+      </div>
+      <div class="alio-card">
+        <h3 style="margin-bottom:8px;">🏨 Sourcing Investisseurs & Partenaires (Gambie & Sénégal)</h3>
+        <ul style="padding-left:18px; line-height:2; font-size:13px;">
+          <li><a href="https://www.linkedin.com/search/results/people/?keywords=hospitality%20investment%20west%20africa" target="_blank" style="color:#34d399;">LinkedIn : Investisseurs Hôtellerie Afrique de l'Ouest</a></li>
+          <li><a href="https://www.facebook.com/search/groups/?q=Gambia%20Real%20Estate%20Property%20for%20Sale" target="_blank" style="color:#34d399;">Groupes Facebook : Gambia Real Estate & Investors</a></li>
+          <li><a href="https://www.facebook.com/search/groups/?q=Immobilier%20Dakar%20Saly%20Senegal" target="_blank" style="color:#34d399;">Groupes Facebook : Immobilier Dakar / Saly / Diaspora</a></li>
+          <li><a href="https://www.expat-dakar.com/immobilier" target="_blank" style="color:#34d399;">Expat-Dakar Immobilier (Sénégal)</a></li>
+        </ul>
+      </div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
