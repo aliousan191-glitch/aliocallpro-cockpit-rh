@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0f19">
+    <title>Aliocallpro — Téléprospection B2B, VoIP &amp; Recrutement (FR / EN / PT) depuis le Portugal</title>
+    <meta name="description" content="Aliocallpro accompagne les entreprises en France, au Portugal, en Belgique, en Suisse, au Canada, au Maroc et au Sénégal : téléprospection B2B, VoIP, recrutement sous tutelle (francophones, anglophones, lusophones) et sourcing BTP. Pilote 48h.">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://aliocallpro.com/">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Aliocallpro">
+    <meta property="og:title" content="Aliocallpro — Téléprospection B2B, VoIP &amp; Recrutement multilingue">
+    <meta property="og:description" content="Prospection B2B, téléphonie VoIP et recrutement sous tutelle (francophones, anglophones, lusophones et BTP) depuis Castelo Branco, Portugal (UE).">
+    <meta property="og:url" content="https://aliocallpro.com/">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Aliocallpro",
+      "url": "https://aliocallpro.com/",
+      "email": "contact@aliocallpro.com",
+      "telephone": ["+351308812857", "+33756821784", "+351920093373"],
+      "taxID": "305238655",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Castelo Branco",
+        "addressCountry": "PT"
+      },
+      "areaServed": ["FR", "PT", "BE", "CH", "CA", "MA", "SN"],
+      "knowsLanguage": ["fr", "en", "pt", "de"]
+    }
+    </script>
+
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --bg-top: #070a12;
+            --panel: #111827;
+            --card: #161f33;
+            --border: #1f2937;
+            --border-soft: #334155;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --blue: #1d4ed8;
+            --blue-hover: #2563eb;
+            --blue-light: #60a5fa;
+            --green: #10b981;
+            --green-light: #34d399;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .topbar {
+            background-color: var(--bg-top);
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+        .topbar-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 16px;
+            padding: 8px 0;
+        }
+        .status-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pulse-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: var(--green);
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse-green 2s infinite;
+            display: inline-block;
+        }
+        @keyframes pulse-green {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+        .topbar-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        .topbar-links a:hover {
+            color: var(--green-light);
+        }
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background-color: rgba(11, 15, 25, 0.95);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 76px;
+            gap: 16px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .brand-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background-color: var(--panel);
+            border: 1px solid var(--border-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .brand-name {
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            display: block;
+            line-height: 1.1;
+        }
+        .brand-name span {
+            color: var(--blue-light);
+        }
+        .brand-sub {
+            font-size: 11px;
+            color: var(--muted);
+            display: block;
+            margin-top: 2px;
+        }
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 22px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+        nav a:hover {
+            color: #ffffff;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .btn-primary {
+            background-color: var(--blue);
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background-color: var(--blue-hover);
+        }
+        .btn-secondary {
+            background-color: var(--panel);
+            border: 1px solid var(--border-soft);
+            color: var(--text);
+        }
+        .btn-secondary:hover {
+            background-color: var(--card);
+        }
+        section {
+            padding: 64px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .hero {
+            text-align: center;
+            padding: 80px 0;
+        }
+        .pill {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background-color: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.32);
+            color: var(--green-light);
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: clamp(32px, 4.4vw, 46px);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.025em;
+            max-width: 860px;
+            margin: 0 auto 18px;
+        }
+        .hero p {
+            color: #cbd5e1;
+            font-size: 17px;
+            max-width: 760px;
+            margin: 0 auto 28px;
+        }
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+        h2 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.015em;
+        }
+        .section-lead {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 28px;
+        }
+        .about-box {
+            background-color: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            display: grid;
+            gap: 14px;
+            color: #cbd5e1;
+            font-size: 15px;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 20px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background-color: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .step-tag {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--blue-light);
+            letter-spacing: 0.06em;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .card p {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+        .zones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .zone-chip {
+            background-color: var(--panel);
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        .line-number {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 20px;
+            font-weight: 700;
+            margin: 8px 0;
+            display: inline-block;
+        }
+        .contact-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 16px;
+            font-size: 15px;
+        }
+        .link-blue {
+            color: var(--blue-light);
+        }
+        .link-green {
+            color: var(--green-light);
+        }
+        .link-blue:hover,
+        .link-green:hover {
+            text-decoration: underline;
+        }
+        footer {
+            padding: 28px 0;
+            background-color: var(--bg-top);
+            font-size: 13px;
+            color: var(--muted);
+        }
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px 24px;
+        }
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .footer-links a:hover {
+            color: #ffffff;
+        }
+        @media (max-width: 860px) {
+            nav {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <div class="status-row">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <strong style="color:#34d399;">Aliocallpro</strong>
+                <span>• Aliou Sané — Statut <strong>Atividade</strong> (Castelo Branco, Portugal / UE)</span>
+            </div>
+            <div class="topbar-links">
+                <a href="tel:+351308812857">
+                    PT (Zadarma) : <strong>+351 308 812 857</strong>
+                </a>
+                <a href="tel:+33756821784">
+                    FR : <strong>+33 7 56 82 17 84</strong>
+                </a>
+                <a href="https://wa.me/351920093373" target="_blank" rel="noopener">
+                    WhatsApp : <strong>+351 920 093 373</strong>
+                </a>
+                <a href="mailto:contact@aliocallpro.com">
+                    <strong>contact@aliocallpro.com</strong>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="container nav-inner">
+            <a href="#" class="brand">
+                <span class="brand-badge">
+                    <span class="pulse-dot" aria-hidden="true"></span>
+                </span>
+                <span>
+                    <span class="brand-name">alio<span>callpro</span></span>
+                    <span class="brand-sub">Castelo Branco, Portugal • NIF 305238655</span>
+                </span>
+            </a>
+
+            <nav aria-label="Navigation principale">
+                <a href="#presentation">Présentation</a>
+                <a href="#services">Services</a>
+                <a href="#recrutement">Recrutement &amp; BTP</a>
+                <a href="#zones">Zones</a>
+                <a href="#pilote">Pilote 48h</a>
+                <a href="#contact">Contact</a>
+            </nav>
+
+            <a href="https://wa.me/351920093373" target="_blank" rel="noopener" class="btn btn-primary">
+                Échanger sur WhatsApp
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <span class="pill">Téléprospection B2B, VoIP &amp; Recrutement • Opéré depuis le Portugal (UE)</span>
+                <h1>Prospection B2B multilingue, prise de rendez-vous et recrutement</h1>
+                <p>
+                    Aliocallpro accompagne les entreprises en français, anglais, portugais et allemand : campagnes d'appels sortants B2B, qualification de rendez-vous, recrutement sous tutelle et sourcing de profils dans le BTP.
+                </p>
+                <div class="hero-actions">
+                    <a href="mailto:contact@aliocallpro.com" class="btn btn-primary">Demander un pilote 48h</a>
+                    <a href="tel:+351308812857" class="btn btn-secondary">
+                        PT : +351 308 812 857
+                    </a>
+                    <a href="tel:+33756821784" class="btn btn-secondary">
+                        FR : +33 7 56 82 17 84
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="presentation">
+            <div class="container">
+                <h2>À propos d'Aliocallpro</h2>
+                <p class="section-lead">Une structure indépendante basée à Castelo Branco (Portugal / Union européenne).</p>
+                <div class="about-box">
+                    <p>
+                        Exploitée par Aliou Sané sous le statut fiscal portugais <strong>Atividade</strong> (NIF <strong>305238655</strong>), Aliocallpro aide les dirigeants, agences, entreprises du bâtiment, bailleurs et établissements hôteliers à développer leur portefeuille client et à identifier des profils qualifiés sans alourdir leurs coûts fixes.
+                    </p>
+                    <p>
+                        Les outils internes de téléphonie VoIP et de suivi commercial restent privés : ce site présente uniquement nos prestations, nos deux lignes d'émission de prospection (portugaise via Zadarma et française), nos zones d'intervention et les conditions d'un essai pilote de 48 heures.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section id="services">
+            <div class="container">
+                <h2>Prestations B2B</h2>
+                <p class="section-lead">Une exécution directe, sans abonnement logiciel imposé.</p>
+                <div class="grid-3">
+                    <article class="card">
+                        <h3>Prospection &amp; RDV qualifiés</h3>
+                        <p>
+                            Appels sortants ciblés, relances structurées et qualification de décideurs pour agences B2B, entreprises de rénovation et du bâtiment, bailleurs et prestataires de services.
+                        </p>
+                    </article>
+                    <article class="card">
+                        <h3>Hôtellerie &amp; conciergeries</h3>
+                        <p>
+                            Récupération d'appels manqués, suivi des demandes entrantes et accompagnement vers la réservation directe.
+                        </p>
+                    </article>
+                    <article class="card">
+                        <h3>Renfort BPO multilingue</h3>
+                        <p>
+                            Appui opérationnel en français, anglais, portugais et allemand pour centres de relation client et équipes commerciales externes.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="recrutement">
+            <div class="container">
+                <h2>Recrutement sous tutelle &amp; sourcing BTP</h2>
+                <p class="section-lead">Mise en relation et préqualification de candidats pour des besoins multilingues et techniques.</p>
+                <div class="grid-2">
+                    <article class="card">
+                        <span class="step-tag">PROFILS MULTILINGUES</span>
+                        <h3>Recrutement sous tutelle (FR / EN / PT)</h3>
+                        <p>
+                            Recherche, préqualification téléphonique et orientation encadrée (sous tutelle) de candidats francophones, anglophones et lusophones pour des postes en relation client, support technique, modération et prospection.
+                        </p>
+                    </article>
+                    <article class="card">
+                        <span class="step-tag">SECTEUR CONSTRUCTION</span>
+                        <h3>Recrutement &amp; sourcing dans le BTP</h3>
+                        <p>
+                            Identification et mise en relation de profils et d'équipes pour les métiers du bâtiment et des travaux publics (couverture, charpente, rénovation, électricité, plomberie, chantier) au Portugal, en France et à l'international.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="zones">
+            <div class="container">
+                <h2>Zones d'intervention</h2>
+                <p class="section-lead">Campagnes opérées depuis Castelo Branco (Portugal / Union européenne).</p>
+                <div class="zones">
+                    <span class="zone-chip">France</span>
+                    <span class="zone-chip">Portugal</span>
+                    <span class="zone-chip">Belgique</span>
+                    <span class="zone-chip">Suisse</span>
+                    <span class="zone-chip">Canada</span>
+                    <span class="zone-chip">Maroc</span>
+                    <span class="zone-chip">Sénégal</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="pilote">
+            <div class="container">
+                <h2>Pilote de 48 heures</h2>
+                <p class="section-lead">Un cadre simple pour mesurer les résultats avant tout engagement durable.</p>
+                <div class="grid-3">
+                    <article class="card">
+                        <span class="step-tag">01. CADRAGE</span>
+                        <h3>Cible et accord écrit</h3>
+                        <p>
+                            Validation du script, des critères de rendez-vous qualifié ou de profil recherché, et de la confidentialité des données.
+                        </p>
+                    </article>
+                    <article class="card">
+                        <span class="step-tag">02. TEST 48H</span>
+                        <h3>Exécution sur échantillon</h3>
+                        <p>
+                            Appels sortants depuis nos lignes portugaise ou française, suivis e-mail/WhatsApp et compte rendu clair sur les contacts traités.
+                        </p>
+                    </article>
+                    <article class="card">
+                        <span class="step-tag">03. SUIVI</span>
+                        <h3>Commission de 5 % à 10 %</h3>
+                        <p>
+                            Rémunération au succès définie par contrat selon le secteur, le type de mission et le volume confié.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" style="border-bottom:none;">
+            <div class="container">
+                <h2 style="margin-bottom:8px;">Nos deux numéros d'émission &amp; contact</h2>
+                <p class="section-lead">Pour identifier clairement nos appels de prospection et nous joindre directement.</p>
+                <div class="grid-2" style="margin-bottom:20px;">
+                    <div class="card">
+                        <span class="step-tag">LIGNE PORTUGAISE (ÉMISSION PROSPECTION — ZADARMA)</span>
+                        <a href="tel:+351308812857" class="line-number link-green">+351 308 812 857</a>
+                        <p>Numéro VoIP portugais fourni par Zadarma pour l'émission des appels de prospection vers le Portugal et l'international.</p>
+                    </div>
+                    <div class="card">
+                        <span class="step-tag">LIGNE FRANÇAISE (ÉMISSION PROSPECTION)</span>
+                        <a href="tel:+33756821784" class="line-number link-blue">+33 7 56 82 17 84</a>
+                        <p>Numéro utilisé pour l'émission des appels et SMS de prospection commerciale vers la France et les marchés francophones.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Écrire à Aliocallpro &amp; suivi WhatsApp</h3>
+                    <div class="contact-list">
+                        <div>
+                            WhatsApp direct (Portugal) :
+                            <a href="https://wa.me/351920093373" target="_blank" rel="noopener" class="link-green">+351 920 093 373</a>
+                        </div>
+                        <div>
+                            E-mail professionnel :
+                            <a href="mailto:contact@aliocallpro.com" class="link-blue">contact@aliocallpro.com</a>
+                        </div>
+                        <div>
+                            Établissement : Castelo Branco, Portugal (Union européenne) — Statut Atividade, NIF 305238655.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-inner">
+            <p>© 2026 Aliocallpro — Aliou Sané (Atividade, NIF 305238655) — Castelo Branco, Portugal.</p>
+            <div class="footer-links">
+                <a href="mentions-legales.html">Mentions légales</a>
+                <a href="confidentialite.html">Confidentialité &amp; RGPD</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
